@@ -1,0 +1,172 @@
+\documentclass[final,letterpaper]{siamart171218}
+\usepackage{amsmath,amssymb}
+\usepackage{epsfig,graphics}
+\usepackage{subfigure,sidecap}
+\usepackage{wrapfig, comment}
+\usepackage{colortbl,hhline}
+\usepackage{mathtools}
+
+\graphicspath{{./figures/}}
+
+\usepackage[noend]{algpseudocode}
+
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+
+%%
+%% Place here your \newcommand's and \renewcommand's. Some examples already included.
+%%
+
+\newcommand{\be}{\begin{equation}}
+\newcommand{\ee}{\end{equation}}
+\newcommand{\ba}{\begin{aligned}}
+\newcommand{\ea}{\end{aligned}}
+
+
+\DeclareMathOperator{\sign}{sign}
+\def\pv{\mbox{p.v.}}
+\def\F{\mathcal{F}}
+
+%%
+\newtheorem{remark}[theorem]{Remark}
+
+\def\njit{Department of Mathematics Sciences,
+New Jersey Institute of Technology,
+Newark, New Jersey 07102}
+
+\def\nyu{Courant Institute of Mathematical Sciences,
+  New York University, New York, New York 10012}
+
+\def\papertitle{An Efficient Adaptive Method for Computing the Periodic Hilbert Transform}
+
+\begin{document}             
+
+\title{\papertitle}
+\author{Shidong Jiang\thanks{\njit\,
+    (Email: {\tt shidong.jiang@njit.edu}). 
+    This research was supported
+    by the Flatiron Institute, a division of the Simons Foundation.}
+}
+
+\date{\today}
+
+\maketitle
+\begin{abstract}
+  An efficient adaptive method is developed for computing the periodic Hilbert transform.
+\end{abstract} 
+
+\begin{keywords}
+Hilbert transform.
+\end{keywords}
+
+\maketitle
+
+\section{Introduction}\label{intro}
+The Hilbert operator on the real line is defined by
+\be
+H[f](x)= \frac{1}{\pi}\pv \int_{-\infty}^{+\infty} \frac{ f(t)}{t-x} dt,
+\ee
+
+where $\pv$ denotes the Cauchy principal value. 
+Let $\F$ denotes the Fourier transform. Then the Hilbert operator
+is a diagonal operator in the Fourier space. That is,
+\be
+\F(H[f])(\omega) = \sigma_{\rm H}(\omega) \F(f)(\omega),
+\ee
+where the multiplier (or the symbol) $\sigma_{\rm H}$ is given by
+\be
+\sigma_{\rm H}(\omega)=i\sign(\omega)=\left\{\begin{aligned}i, \quad \omega>0\\
+0, \quad \omega = 0\\
+-i, \quad \omega <0.
+\end{aligned}\right.
+\ee
+An equivalent characterization is as follows. Suppose that $f$ is defined
+in the whole complex plane $\mathbb{C}$. Let
+\be
+f(x)= f^+(x) + f^-(x),
+\ee
+where $f^+(x)$  is analytic in the upper complex half-plane $\mathbb{C}^+$ and $f^-(x)$
+is analytic in the lower half of the complex plane $\mathbb{C}^-$.
+Then
+\be
+H[f](x)= i ( f^+(x) - f^-(x) ) - c,
+\ee
+where $c$ is the average of $i ( f^+(x) - f^-(x) )$.
+Space of functions analytic in the upper half of the complex plane is called the
+Hardy space. For example,
+$f^+(x)= 1/(x+0.01i)^2$ has poles at $-0.01i$ and thus is analytic in $\mathbb{C}^+$,
+while
+$f^-(x) = 1/(\sqrt{i(x-0.001i)} \sqrt{i(x-i)})$ with branch cut from $0.001i$ to $1i$
+is analytic in $\mathbb{C}^-$. Hence, it is extremely easy to construct test functions
+for a given numerical algorithm to see whether the numerical evaluation of the Hilbert
+transform agrees with the true solution.
+
+The periodic Hilbert operator (for periodic functions) is defined by
+\be
+H[f](x) =\frac{1}{2\pi}  \pv \int_{-\pi}^{+\pi} \frac{ f(t)}{\tan((t-x)/2) } dt.
+\ee
+
+We will develop an adaptive high-order fast algorithm for computing
+the periodic Hilbert transform when the functions have fine local features.
+
+\section{Algorithm using the FFT}
+When the function can be resolved by equispaced points efficiently, the FFT based
+algorithms is the most efficient. The implementation in Matlab is just three lines.
+However, if the function has some local features, for example, the function
+is sharply peaked at some point(s), then one will need a very fine grid to resolve
+the function at those points. In this case, equispaced discretization will lead
+to excessively large number of discretization points. And the computational cost
+will be prohibitive even if the FFT is an $O(N\log N)$ algorithm.
+
+\section{Algorithm using adaptive grids}
+If we use the adaptive grids to resolve the function efficiently, we will need to
+solve the following three subproblems.
+\begin{enumerate}
+\item Build an adaptive grid accurately and efficiently for a given function.
+  This can be done, say, using software package such as Chebfun.
+\item Construct a high-order quadrature to compute the singular and nearly singular
+  integrals.
+\item Develop a fast algorithm to evaluate the resulting discrete matrix-vector product.
+\end{enumerate}
+
+Here we first illustrate a simple high-order quadrature can be obtained as follows.
+We write 
+\be
+\ba
+H[f](x) &=\frac{1}{2\pi}  \pv \int_{-\pi}^{+\pi} \frac{ f(t)}{\tan((t-x)/2) } dt\\
+&=\frac{1}{2\pi} \int_{-\pi}^{+\pi} \frac{ f(t)-f(x)}{\tan((t-x)/2) } dt.
+\ea
+\ee
+Here we have used the fact that the Hilbert transform of a constant function is zero.
+Note that the integrand $\frac{ f(t)-f(x)}{\tan((t-x)/2)}$ is a smooth function
+of both $t$ and $x$ when $f$ is smooth. At $t=x$, we have
+\be
+\lim_{t\rightarrow x} \frac{ f(t)-f(x)}{\tan((t-x)/2) } = 2f'(x).
+\ee
+
+Thus, using adaptive discretization, we have
+\be
+H[f](x) 
+=\frac{1}{2\pi}\sum_{k=1}^N \int_{I_k} \frac{ f(t)-f(x)}{\tan((t-x)/2) } dt,
+\ee
+where $I_k$ are disjoint subintervals whose union is $[-\pi,\pi]$.
+On each subinterval, we may simply use standard quadrature such as Gauss-Legendre
+quadrature to integrate the given integral due to its smoothness.
+
+We still need to carry out the following three steps:
+\begin{enumerate}
+\item Use a chunk based discretization to obtain the adaptive discretization for
+  the given function.
+\item The above quadrature needs the value of the derivative of the function and thus
+  is not very accurate. We need to design a more accurate quadrature that uses
+  the function values only. The available tool is generalized Gaussian quadrature (GGQ).
+\item Develop a fast algorithm to evaluate the resulting discrete matrix-vector product.
+\end{enumerate}
+
+\bibliographystyle{siam}
+\bibliography{journalnames,fmm}
+
+\end{document}
