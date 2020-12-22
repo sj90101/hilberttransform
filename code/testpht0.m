@@ -1,9 +1,9 @@
-function testpht
+function testpht0
 
 clear;
 
 % test the adaptive code
-[hf,aerr,rerr,dt] = adappht;
+[hf,aerr,rerr,dt] = adappht0;
 
 disp(['time using adaptive grid with direct evaluation is ',num2str(dt), ' seconds'])
 disp(['absolute error using adaptive grid is ',num2str(aerr)])
@@ -38,7 +38,7 @@ disp(['time using FFT is ',num2str(dt), ' seconds'])
 disp(['absolute error using FFT is ',num2str(aerr)])
 disp(['relative error using FFT is ',num2str(rerr)])
 
-function [hf,aerr,rerr,dt]=adappht
+function [hf,aerr,rerr,dt]=adappht0
 % periodic Hilbert transform on adaptive grid
 % the matrix-vector product is computed directly, which should be replaced
 % by a fast algorithm.

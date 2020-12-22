@@ -4,7 +4,9 @@ function [nodes,whts,u,v] = legeexps(n)
 % expansion coefficients,
 % and matrix v converting Legendre expansion coefficients to function
 % values at Legendre nodes.
+
 [nodes, whts]=legewhts(n);
+%[nodes, whts] = legpts(n,[-1,1]);
 
 if nargout < 3
     return

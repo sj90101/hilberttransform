@@ -1,4 +1,4 @@
-function [tt,nchunk] = adapchunk(ff,k,ta,tb,eps)
+function [tt,nchunk] = adapchunk1(ff,k,ta,tb,eps)
 % adaptive refinement for a given function ff
 % return a set of disjoint subintervals on which the input function is well
 % resolved by a Legendre expansion of length k to precision eps.
