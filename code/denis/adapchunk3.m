@@ -4,17 +4,17 @@ function [tt,nchunk,k2] = adapchunk3(ff,k,ta,tb,eps,nch)
 % resolved by a Legendre expansion of length k to precision eps.
 %
 if nargin < 2
-    k = 32;
+    k = 16;
 end
 if nargin < 3
     ta = -pi;
     tb =  pi;
 end
 if nargin < 5
-    eps = 1e-12;
+    eps = 1e-11;
 end
 if nargin < 6
-    nch = 64;
+    nch = 256;
 end
 
 eps_min=1e-8;
@@ -63,7 +63,7 @@ for ijk = 1:maxiter_res
             coefs = u2*fvals;
             errs0 = sum(abs(coefs(1:k)).^2);
             errs = sum(abs(coefs(k+1:k2)).^2);
-            rmsemax = sqrt(errs/errs0/k);
+            rmsemax = sqrt(errs/errs0/(k2-k));
             
             % stop subdividing chunks if the error is not decreasing anymore beyond eps_min
             if ( rmsemax < eps_min ) && ( rmsemax > 0.9*rmsemax_vec(ich) )

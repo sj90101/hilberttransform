@@ -17,10 +17,9 @@ c = w'*hftrue;
 hftrue = hftrue-c; % true value of the Hilbert transform
 
 semilogy(x,abs(hftrue),'.-',x,abs((hfcomp-hftrue)./hftrue),'.-')
-%legend('H(f)','rel.error','rel.error Interpolation')
 aerr = norm((hfcomp-hftrue)./hftrue,Inf); % pointwise relative error
 rerr = norm(hfcomp-hftrue)/norm(hftrue); % relative l2 error
-%plot(x,hfcomp,'b.')
+
 disp(['number of adaptive points = ',num2str(N)])
 disp(['time using adaptive grid with direct evaluation is ',num2str(dt), ' seconds'])
 disp(['pointwise relative error using adaptive grid is ',num2str(aerr)])
@@ -28,7 +27,8 @@ disp(['relative L2 error using adaptive grid is ',num2str(rerr)])
 
 N = 2^20;
 h = 2*pi/N;
-x = (-N/2+1:N/2)*h-h/2;
+x = (1:N-1)*h;
+x = mod(x, 2*pi) - pi;
 t1 = cputime;
 hval = phteval(x,kk,tt,hfcomp); % evaluate H[f] at arbitrary specified points
 dt = cputime - t1;
@@ -36,11 +36,9 @@ dt = cputime - t1;
 hftrue = 1i*fp(x)-1i*fm(x);
 hftrue = hftrue-c; % true value of the Hilbert transform
 
-
 hold on;
 semilogy(x,abs((hval-hftrue)./hftrue),'.-k')
-%plot(x,abs(hftrue),'.-m')
-legend('H(f)','rel.error','rel.error Interpolation')
+legend('abs(H(f))','rel.error','rel.error Interpolation')
 
 aerr = norm((hval-hftrue)./hftrue,Inf); % pointwise relative error
 rerr = norm(hval-hftrue)/norm(hftrue); % relative l2 error
@@ -99,7 +97,7 @@ c1 = 1; s1.^(3/2);
 c2 = 1; s2.^(3/2);
 
 %u = c1./(tan(x/2)-p1)+c2./(tan(x/2)-p2);
-u = c1./(tan(x/2)-p1)+c2/10^10./(tan(x/2)-p2).^4;
+u = c1./(tan(x/2)-p1)+c2/10^9./(tan(x/2)-p2).^4;
 end
 
 function u=fm(x)

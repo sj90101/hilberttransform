@@ -10,13 +10,11 @@ function [x,w,hf,kk,tt]=adappht1(ff)
 
 % use adapchunk for adaptive refinement
 
-[tt,nchunk,kk] = adapchunk3(@(t) ff(t)); 
-% b = -2.9;
-% [tt1,nchunk1] = adapchunk(@(t) ff(t),k,-pi,b); 
-% [tt2,nchunk2] = adapchunk(@(t) ff(t),k,b,pi); 
-% tt=[tt1 tt2(2:end)];
-% nchunk=nchunk1+nchunk2
-%plot(tt,0*tt,'.')
+[tt,nchunk,kk] = adapchunk4(@(t) ff(t));
+%nchunk
+%[tt,nchunk,kk] = adapchunk3(@(t) ff(t));
+%nchunk
+
 x=zeros(kk*nchunk,1);
 w=zeros(kk*nchunk,1);
 fprime = zeros(kk*nchunk,1);
