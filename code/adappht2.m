@@ -18,11 +18,11 @@ function [x,w,hf,kk,tt]=adappht2(ff)
 %
 pi2=2*pi;
 % use adapchunk for adaptive refinement
-k = 10;
+k = 12;
 % adapchunk2 generates level-restricted adaptive refinement, that is,
 % l_i/l_{i+1} is in [1/2,2], where l_i is the length of the ith
 % subinterval.
-[tt,nchunk] = adapchunk2(@(t) ff(t),k,-pi,pi,5e-13);
+[tt,nchunk] = adapchunk2(@(t) ff(t),k,-pi,pi,100e-13);
 nchunk
 %plot(tt,0*tt,'.')
 kk = k+5;
