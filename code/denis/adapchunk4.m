@@ -1,9 +1,9 @@
-function [tt,nchunk,k2] = adapchunk4(ff,k,ta,tb,eps,maxlevel)
+function [tt,nchunk,k2] = adapchunk4(ff,k,ta,tb,eps,maxlevel,ifrestricted)
 % adaptive refinement for a given function ff
 % return a set of disjoint subintervals on which the input function is well
 % resolved by a Legendre expansion of length k2 to precision eps.
 %
-% last modified by Shidong Jiang on 12/26/2020
+% last modified by Shidong Jiang on 12/27/2020
 % the best version so far.
 %
 if nargin < 2
@@ -14,10 +14,13 @@ if nargin < 3
     tb =  pi;
 end
 if nargin < 5
-    eps = 1e-10;
+    eps = 1e-11;
 end
 if nargin < 6
-    maxlevel = 8;
+    maxlevel = 10;
+end
+if nargin < 7
+    ifrestricted = 1;
 end
 
 eps_min=1e-8;
@@ -53,17 +56,22 @@ isgood=ones(1,nboxes);
 % mark bad boxes
 for i=maxlevel:-1:1
   istart=istartlev(i+1);
-  iend=istart+nblevel(i+1)-1;
   h=2^(-i);
-  for ibox=istart:iend
-    a = a0(ibox);
-    ts = ta+(tb-ta)*(a+h/2*(xs2+1));
-    fvals = ff(ts);
-    coefs = u2*fvals;
+  ts = zeros(nblevel(i+1)*k2,1);
+  for j=1:nblevel(i+1)
+      a=a0(istart+j-1);
+      ind=(j-1)*k2+1:j*k2;
+      ts(ind) = ta+(tb-ta)*(a+h/2*(xs2+1));
+  end
+  fvals = ff(ts);
+  for j=1:nblevel(i+1)
+    ind = (j-1)*k2+1:j*k2;
+    coefs = u2*fvals(ind);
     errs0 = sum(abs(coefs(1:k)).^2);
     errs = sum(abs(coefs(k+1:k2)).^2);
     rmsemax = sqrt(errs/errs0/(k2-k));
     if rmsemax > eps
+      ibox = istart+j-1;
       isgood(ibox)=0;
     end
   end
@@ -207,7 +215,8 @@ end
 % end of adaptive refinement
 
 % if necessary divide further to achieve level restriction property
-
+if ifrestricted == 1
+    
 maxiter_adj=1000;
 for ijk = 1:maxiter_adj
 
@@ -286,7 +295,7 @@ for ijk = 1:maxiter_adj
     end
 
 end
-
+end % end of ifrestricted statement
 
 tt = sort(unique(ab(1,1:nch)));
 nchunk=length(tt);

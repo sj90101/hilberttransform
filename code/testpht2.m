@@ -19,14 +19,14 @@ hftrue = hftrue-c; % true value of the Hilbert transform
 aerr = norm((hfcomp-hftrue)./hftrue,Inf); % pointwise relative error
 rerr = norm(hfcomp-hftrue)/norm(hftrue); % relative l2 error
 %plot(x,hfcomp,'r.')
-disp(['number of  points = ',num2str(N)])
+disp(['number of adaptive grid points = ',num2str(N)])
 disp(['time using adaptive grid with direct evaluation is ',num2str(dt), ' seconds'])
 disp(['pointwise relative error using adaptive grid is ',num2str(aerr)])
 disp(['relative L2 error using adaptive grid is ',num2str(rerr)])
 
 N = 2^20;
 h = 2*pi/N;
-x = (0:N-1)*h;
+x = (0:N-1)*h+h/3;
 x = mod(x,2*pi)-pi;
 t1 = cputime;
 hval = phteval(x,kk,tt,hfcomp); % evaluate H[f] at arbitrary specified points
@@ -37,12 +37,14 @@ dt = cputime - t1;
 hftrue = 1i*fp(x)-1i*fm(x);
 hftrue = hftrue-c; % true value of the Hilbert transform
 
+perr = abs((hval-hftrue)./hftrue);
+tmp = find(perr>1e-11);
 aerr = norm((hval-hftrue)./hftrue,Inf); % pointwise relative error
+semilogy(x,perr)
 
-find(aerr>1e-8)
 rerr = norm(hval-hftrue)/norm(hftrue); % relative l2 error
 disp ' '
-disp(['number of extra points = ',num2str(N)])
+disp(['number of extra sampling points = ',num2str(N)])
 disp(['time on the evaluation of extra points is ',num2str(dt), ' seconds'])
 disp(['pointwise relative error on extra points is ',num2str(aerr)])
 disp(['relative L2 error on extra points is ',num2str(rerr)])
@@ -83,10 +85,10 @@ p1 = 10-1i*s1;
 s2 = 1e-3;
 p2 = -10-1i*s2;
 
-c1 = s1.^(3/2);
-c2 = s2.^(3/2);
+c1 = 1;s1.^(3/2);
+c2 = 1;s2.^(3/2);
 
-u = c1./(tan(x/2)-p1)+c2./(tan(x/2)-p2);
+u = c1./(tan(x/2)-p1)+c2/1e24./(tan(x/2)-p2).^8;
 end
 
 function u=fm(x)
@@ -95,7 +97,7 @@ s3 = 1e-16;
 p3 = 1i*s3;
 p4 = 1i;
 
-cm = sqrt(s3);
+cm = 1;sqrt(s3);
 u = cm./(sqrt(1i*(tan(x/2)-p3)).*sqrt(1i*(tan(x/2)-p4)));
 end
 

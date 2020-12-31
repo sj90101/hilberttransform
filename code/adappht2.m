@@ -18,14 +18,14 @@ function [x,w,hf,kk,tt]=adappht2(ff)
 %
 pi2=2*pi;
 % use adapchunk for adaptive refinement
-k = 12;
+k = 14;
 % adapchunk2 generates level-restricted adaptive refinement, that is,
 % l_i/l_{i+1} is in [1/2,2], where l_i is the length of the ith
 % subinterval.
-[tt,nchunk] = adapchunk2(@(t) ff(t),k,-pi,pi,100e-13);
+[tt,nchunk] = adapchunk4(@(t) ff(t),k);
 nchunk
 %plot(tt,0*tt,'.')
-kk = k+5;
+kk = k+4;
 N = kk*nchunk;
 x=zeros(N,1);
 w=zeros(N,1);
@@ -70,7 +70,7 @@ for i=1:nchunk
   for j=1:nchunk
     jind = (j-1)*kk+1:j*kk;
     fj = fvals(jind);
-%    wj =     w(jind);
+    wj =     w(jind);
     tj =    tx(jind);
 %    xj =     x(jind);
     if j == i
@@ -84,7 +84,16 @@ for i=1:nchunk
 %         end
         F = h(j)*(xs'-xs)./tan(h(j)*(xs'-xs)/2);
         F(1:kk+1:end) = 2;
-        F = F.*(fj.'-fi);
+        if h(j)<1e-2/2
+            D  = h(j)*(xs'-xs);
+            D2 = D.*D;
+            D4 = D2.*D2;
+            D6 = D2.*D4;
+            D8 = D4.*D4;
+            F = 2*ones(kk)-D2/6-D4/360-D6/15120-D8/604800;
+        end
+        
+        F = F.*(fj.'-0*fi);
         u = sum(S.*F,2);
         hf(iind) = hf(iind) + u/pi2;
     elseif j==im1 || j==ip1
@@ -121,11 +130,12 @@ for i=1:nchunk
         elseif j==im1
             Xij = h(j)*(xs'-1)-h(i)*(xs+1);
         end
-        F = fj.'-fi;
+        F = fj.'-0*fi;
         u = sum(A.*F.*Xij./tan(Xij/2),2);
+        %u = (F./tan(Xij/2))*ws*h(j);
         hf(iind) = hf(iind) + u/pi2;       
     else
-        u = ((1+ti*tj')./(tj'-ti).*(fj.'-fi))*ws*h(j);
+        u = ((1+ti*tj')./(tj'-ti).*(fj.'-0*fi))*ws*h(j);
         hf(iind) = hf(iind) + u/pi2;
     end
   end
