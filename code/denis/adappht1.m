@@ -10,7 +10,7 @@ function [x,w,hf,kk,tt]=adappht1(ff)
 
 % use adapchunk for adaptive refinement
 k=14;
-[tt,nchunk,kk] = adapchunk4(@(t) ff(t),k);
+[tt,nchunk,kk] = adapchunk5(@(t) ff(t),k);
 
 x=zeros(kk*nchunk,1);
 w=zeros(kk*nchunk,1);

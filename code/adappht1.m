@@ -10,7 +10,7 @@ function [x,w,hf,kk,tt]=adappht1(ff)
 
 % use adapchunk for adaptive refinement
 k = 16;
-[tt,nchunk] = adapchunk1(@(t) ff(t),k,-pi,pi); 
+[tt,nchunk] = adapchunk5(@(t) ff(t),k,-pi,pi); 
 nchunk
 %plot(tt,0*tt,'.')
 kk = k+4;
